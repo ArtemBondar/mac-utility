@@ -10,7 +10,7 @@ struct SavedFolder: Codable, Identifiable, Equatable {
 struct StoredSettings: Codable, Equatable {
     var folders: [SavedFolder] = []
     var newFile = true
-    var newFolder = true
+    var newFolder = false
     var openTerminal = true
     var copyFolderPath = true
 

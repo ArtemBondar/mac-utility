@@ -38,7 +38,7 @@ final class FinderSync: FIFinderSync {
         // Always register the broad root even before the host first launches.
         // The host independently enforces preferences and OS permissions.
         if config == nil {
-            config = FinderConfiguration(roots: ["/"], newFile: true, newFolder: true, openTerminal: true)
+            config = FinderConfiguration(roots: ["/"], newFile: true, newFolder: false, openTerminal: true)
         }
         #endif
         FIFinderSyncController.default().directoryURLs = Set((config?.roots ?? []).map {

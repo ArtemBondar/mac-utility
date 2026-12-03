@@ -52,10 +52,14 @@ struct SettingsStoreTests {
             pending?()
             precondition(windowIsOpen, "Settings must be reopened after changing Dock visibility")
         }
-        precondition(store.settings.newFile && store.settings.newFolder && store.settings.openTerminal && store.settings.copyFolderPath)
+        precondition(store.settings.newFile && !store.settings.newFolder && store.settings.openTerminal && store.settings.copyFolderPath,
+                     "New Folder must be disabled for fresh installations")
         store.setActions(newFile: false, newFolder: true, openTerminal: false, copyFolderPath: false)
         let reloaded = SettingsStore(defaults: defaults)
         precondition(!reloaded.settings.newFile && reloaded.settings.newFolder && !reloaded.settings.openTerminal && !reloaded.settings.copyFolderPath)
+        reloaded.setActions(newFile: false, newFolder: false, openTerminal: false, copyFolderPath: false)
+        precondition(!SettingsStore(defaults: defaults).settings.newFolder, "An existing disabled preference must persist")
+        reloaded.setActions(newFile: false, newFolder: true, openTerminal: false, copyFolderPath: false)
         let folder = SavedFolder(id: UUID(), path: "/tmp/example", bookmark: Data("invalid".utf8))
         var settings = reloaded.settings
         settings.folders = [folder]
@@ -65,6 +69,15 @@ struct SettingsStoreTests {
         let groupName = "MacUtilitySharedTests.\(UUID().uuidString)"
         guard let shared = UserDefaults(suiteName: groupName) else { fatalError("Cannot create shared test defaults") }
         defer { shared.removePersistentDomain(forName: groupName) }
+        let freshName = "MacUtilityFreshTests.\(UUID().uuidString)"
+        guard let freshDefaults = UserDefaults(suiteName: freshName) else { fatalError("Cannot create fresh test defaults") }
+        defer { freshDefaults.removePersistentDomain(forName: freshName) }
+        let freshStore = SettingsStore(defaults: freshDefaults, sharedDefaults: shared)
+        precondition(FinderConfiguration.read(from: shared)?.newFolder == false,
+                     "Fresh settings must disable New Folder in the Finder configuration")
+        freshStore.setActions(newFile: true, newFolder: true, openTerminal: true, copyFolderPath: true)
+        precondition(FinderConfiguration.read(from: shared)?.newFolder == true,
+                     "Enabling New Folder must update the Finder configuration")
         let publishing = SettingsStore(defaults: defaults, sharedDefaults: shared)
         precondition(FinderConfiguration.read(from: shared)?.roots == [folder.path])
         precondition(FinderConfiguration.read(from: shared)?.newFile == false)

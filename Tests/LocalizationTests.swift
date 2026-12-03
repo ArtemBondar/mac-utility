@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 @main
 struct LocalizationTests {
@@ -12,6 +12,19 @@ struct LocalizationTests {
         }
         let english = bundle("en")
         let ukrainian = bundle("uk")
+        for (language, expectedDeveloper, expectedWebsite) in [
+            (english, "Developed by Artem Bondar", "Clicklet website"),
+            (ukrainian, "Розробник: Артем Бондар", "Сайт Clicklet")
+        ] {
+            let developer = language.localizedString(forKey: "Developed by Artem Bondar", value: nil, table: nil)
+            let website = language.localizedString(forKey: "Clicklet website", value: nil, table: nil)
+            precondition(developer == expectedDeveloper && website == expectedWebsite)
+            let credits = AboutCredits.make(developer: developer, websiteLabel: website)
+            precondition(credits.string == "\(developer)\n\(website)")
+            let linkLocation = (credits.string as NSString).range(of: website).location
+            precondition(credits.attribute(.link, at: linkLocation, effectiveRange: nil) as? URL == AboutCredits.website)
+            precondition(AboutCredits.website.absoluteString == "https://clicklet.artembondar.dev/")
+        }
         for language in [english, ukrainian] {
             precondition(language.localizedString(forKey: "Clicklet", value: nil, table: nil) == "Clicklet")
         }

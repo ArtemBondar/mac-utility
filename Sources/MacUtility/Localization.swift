@@ -1,4 +1,17 @@
-import Foundation
+import AppKit
+
+enum AboutCredits {
+    static let website = URL(string: "https://clicklet.artembondar.dev/")!
+
+    static func make(developer: String, websiteLabel: String) -> NSAttributedString {
+        let credits = NSMutableAttributedString(string: developer + "\n")
+        credits.append(NSAttributedString(string: websiteLabel, attributes: [.link: website]))
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        credits.addAttribute(.paragraphStyle, value: paragraph, range: NSRange(location: 0, length: credits.length))
+        return credits
+    }
+}
 
 enum L10n {
     static var bundle: Bundle {

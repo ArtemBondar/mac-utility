@@ -22,7 +22,13 @@ struct MacUtilityApp: App {
             Button(L10n.text("Settings…")) {
                 AppDelegate.showSettings()
             }
-            Button(L10n.text("About Clicklet")) { NSApp.orderFrontStandardAboutPanel(nil) }
+            Button(L10n.text("About Clicklet")) {
+                let credits = AboutCredits.make(
+                    developer: L10n.text("Developed by Artem Bondar"),
+                    websiteLabel: L10n.text("Clicklet website")
+                )
+                NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+            }
             Button(L10n.text("Quit Clicklet")) { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
